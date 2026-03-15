@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Iftar Bill Splitter</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+<div class="bg-white shadow-lg rounded-lg p-6 w-full max-w-md">
+
+<!-- Countdown Banner -->
+<div class="bg-green-500 text-white text-center p-3 rounded mb-4 font-semibold">
+Only <span id="countdown"></span> Days left until Eid!
+</div>
+
+<h2 class="text-xl font-bold text-center text-green-600 mb-4">
+Iftar Bill Splitter
+</h2>
+
+<!-- Total Bill -->
+<label class="block mb-2">Total Bill (Rs)</label>
+<input id="bill" type="number" class="w-full border p-2 rounded mb-3">
+
+<!-- Tax Dropdown -->
+<label class="block mb-2">Restaurant Tax/Tip</label>
+<select id="tax" class="w-full border p-2 rounded mb-3">
+<option value="5">5%</option>
+<option value="16">16%</option>
+<option value="20">20%</option>
+</select>
+
+<!-- Friends -->
+<label class="block mb-2">Number of Friends</label>
+<input id="friends" type="number" class="w-full border p-2 rounded mb-3">
+
+<!-- Phone -->
+<label class="block mb-2">EasyPaisa Phone Number</label>
+<input id="phone" type="text" placeholder="03XXXXXXXXX" class="w-full border p-2 rounded mb-4">
+
+<button onclick="calculateBill()" 
+class="w-full bg-green-500 text-white p-2 rounded hover:bg-green-600">
+Calculate & Request
+</button>
+50
+<p id="error" class="text-red-500 mt-3"></p>
+
+<ul id="result" class="mt-4 text-gray-700"></ul>
+
+</div>
+
+<script>
+
+// Countdown to Eid
+function updateCountdown(){
+
+let today = new Date();
+let eid = new Date("March 20, 2026");
+
+let diff = eid - today;
+
+let days = Math.ceil(diff / (1000*60*60*24));
+
+document.getElementById("countdown").innerText = days;
+
+}
+
+updateCountdown();
+
+
+// Main Function
+function calculateBill(){
+
+let error = document.getElementById("error");
+let result = document.getElementById("result");
+
+error.innerText = "";
+result.innerHTML = "";
+
+try{
+
+let bill = Number(document.getElementById("bill").value);
+let tax = document.getElementById("tax").value;
+let friends = Number(document.getElementById("friends").value);
+let phone = document.getElementById("phone").value;
+
+
+// Phone validation using RegExp
+let phonePattern = /^03[0-9]{9}$/;
+
+if(!phonePattern.test(phone)){
+throw "Invalid Pakistani phone number";
+}
+
+
+// Switch for tax rate
+let multiplier;
+
+switch(tax){
+
+case "5":
+multiplier = 1.05;
+break;
+
+case "16":
+multiplier = 1.16;
+break;
+
+case "20":
+multiplier = 1.20;
+break;
+
+default:
+multiplier = 1;
+
+}
+
+
+// Custom error for 0 friends
+if(friends === 0){
+throw "Cannot split a bill with 0 people";
+}
+
+
+// Calculate total
+let total = bill * multiplier;
+
+let each = total / friends;
+
+
+// Generate list using for loop
+for(let i=1;i<=friends;i++){
+
+let li = document.createElement("li");
+
+li.innerText = "Friend " + i + " owes Rs " + each.toFixed(2);
+
+result.appendChild(li);
+
+}
+
+}
+catch(err){
+
+error.innerText = err;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
